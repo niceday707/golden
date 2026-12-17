@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>고2 미적분Ⅰ 골든벨 퀴즈쇼</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Pretendard-like Noto Sans KR & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Tone.js for sound effects -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#0B1020',
+              card: '#131A33',
+              accent: '#F59E0B', // Golden Bell Amber
+              indigo: '#6366F1',
+              emerald: '#10B981',
+              rose: '#F43F5E',
+            }
+          },
+          animation: {
+            'float': 'float 4s ease-in-out infinite',
+            'pop': 'pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+            'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            pop: {
+              '0%': { transform: 'scale(0.92)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            },
+            pulseGlow: {
+              '0%, 100%': { boxShadow: '0 0 15px rgba(245, 158, 11, 0.3)' },
+              '50%': { boxShadow: '0 0 35px rgba(245, 158, 11, 0.65)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at 20% 10%, #1a2347 0%, #0b1020 55%, #070a14 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(19, 26, 51, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .option-card {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: rgba(245, 158, 11, 0.65);
+      background: rgba(30, 41, 78, 0.9);
+    }
+    .math {
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: italic;
+      letter-spacing: 0.02em;
+    }
+    .math-upright {
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: normal;
+    }
+    .lim-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      margin-right: 0.35rem;
+    }
+    .lim-wrap .lim-op {
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: normal;
+      font-size: 1.15em;
+    }
+    .lim-wrap .lim-sub {
+      font-size: 0.65em;
+      font-weight: 600;
+      margin-top: 0.1rem;
+      white-space: nowrap;
+    }
+    .int-wrap {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      margin-right: 0.25rem;
+    }
+    .int-wrap .int-sym {
+      font-size: 2.1em;
+      line-height: 1;
+      font-family: "Times New Roman", Georgia, serif;
+    }
+    .int-wrap .int-bounds {
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 0.62em;
+      line-height: 1.1;
+      height: 2.5em;
+      margin-left: 0.08rem;
+      text-align: left;
+    }
+    /* Custom scrollbar for clean presentation */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(245, 158, 11, 0.6); }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-amber-400/30 selection:text-amber-200">
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Floating Top Controls -->
+  <header class="sticky top-0 z-40 glass border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="app.goHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
+          <!-- Bell SVG Icon -->
+          <svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-white flex items-center gap-2">
+            미적분Ⅰ <span class="text-amber-400">골든벨</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">고2 수학 수업용 · 객관식 10문항</p>
+        </div>
+      </div>
+
+      <!-- Progress Bar (shown during quiz) -->
+      <div id="header-progress" class="hidden md:flex flex-1 max-w-md mx-4 items-center gap-3">
+        <span id="progress-label" class="text-xs font-bold text-amber-300 whitespace-nowrap">1 / 10</span>
+        <div class="w-full h-2.5 bg-slate-800/90 rounded-full overflow-hidden border border-white/5">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-amber-400 transition-all duration-500 rounded-full" style="width: 10%;"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="sound-toggle-btn" onclick="app.toggleSound()" class="px-3 py-2 rounded-xl glass hover:bg-white/10 text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-1.5 transition" title="효과음 켜기/끄기">
+          <span id="sound-icon">🔊</span>
+          <span class="hidden sm:inline" id="sound-text">효과음 ON</span>
+        </button>
+        <button onclick="app.openModal('help-modal')" class="px-3 py-2 rounded-xl glass hover:bg-white/10 text-xs sm:text-sm font-semibold text-slate-200 transition">
+          단축키/안내
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== 1. START SCREEN ==================== -->
+    <section id="screen-start" class="min-h-[calc(100vh-8rem)] flex flex-col items-center justify-center text-center animate-pop">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs sm:text-sm font-bold mb-6">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+        고등학교 2학년 미적분Ⅰ · 핵심 개념 총정리
+      </div>
+
+      <div class="relative mb-6 animate-float">
+        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 flex items-center justify-center shadow-2xl animate-pulse-glow mx-auto">
+          <svg class="w-14 h-14 sm:w-16 sm:h-16 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+          </svg>
+        </div>
+      </div>
+
+      <h2 class="text-4xl sm:text-6xl font-black tracking-tight text-white mb-4 leading-tight">
+        도전! <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-500">미적분Ⅰ 골든벨</span>
+      </h2>
+      <p class="text-slate-300 text-base sm:text-lg max-w-2xl mb-8 leading-relaxed">
+        함수의 극한과 연속, 다항함수의 미분법, 적분법까지!<br class="hidden sm:inline" />
+        모둠원들과 함께 머리를 맞대고 10문제를 풀어 최고의 점수에 도전하세요.
+      </p>
+
+      <!-- Settings Card -->
+      <div class="glass rounded-3xl p-5 sm:p-6 w-full max-w-2xl mb-8 text-left shadow-2xl">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">모둠 수 설정</label>
+            <div class="flex gap-2" id="team-count-selector">
+              <button data-val="3" class="flex-1 py-2.5 rounded-xl border border-white/10 bg-slate-800/70 text-sm font-bold hover:border-amber-400/60 transition">3모둠</button>
+              <button data-val="4" class="flex-1 py-2.5 rounded-xl border border-amber-400 bg-amber-500/20 text-amber-300 text-sm font-bold transition">4모둠</button>
+              <button data-val="5" class="flex-1 py-2.5 rounded-xl border border-white/10 bg-slate-800/70 text-sm font-bold hover:border-amber-400/60 transition">5모둠</button>
+              <button data-val="6" class="flex-1 py-2.5 rounded-xl border border-white/10 bg-slate-800/70 text-sm font-bold hover:border-amber-400/60 transition">6모둠</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">문제당 제한 시간</label>
+            <div class="flex gap-2" id="timer-setting-selector">
+              <button data-val="30" class="flex-1 py-2.5 rounded-xl border border-white/10 bg-slate-800/70 text-sm font-bold hover:border-amber-400/60 transition">30초</button>
+              <button data-val="45" class="flex-1 py-2.5 rounded-xl border border-amber-400 bg-amber-500/20 text-amber-300 text-sm font-bold transition">45초</button>
+              <button data-val="60" class="flex-1 py-2.5 rounded-xl border border-white/10 bg-slate-800/70 text-sm font-bold hover:border-amber-400/60 transition">60초</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="app.startGame()" class="group relative px-10 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 text-slate-950 font-black text-lg sm:text-xl shadow-2xl shadow-amber-500/30 hover:scale-105 active:scale-95 transition-all flex items-center gap-3">
+        골든벨 시작하기
+        <svg class="w-6 h-6 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+        </svg>
+      </button>
+    </section>
+
+    <!-- ==================== 2. QUIZ SCREEN ==================== -->
+    <section id="screen-quiz" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left / Main: Question Area -->
+        <div class="lg:col-span-8 space-y-5">
+          <!-- Question Meta & Timer Bar -->
+          <div class="glass rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span id="q-number-badge" class="px-3.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-black text-sm sm:text-base">
+                Q1
+              </span>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="q-unit-badge" class="px-2.5 py-0.5 rounded-lg bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-bold">
+                    함수의 극한
+                  </span>
+                  <span id="q-points-badge" class="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+                    10점
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Timer Controls -->
+            <div class="flex items-center gap-3 ml-auto">
+              <div class="relative w-14 h-14 flex items-center justify-center">
+                <svg class="w-14 h-14 -rotate-90" viewBox="0 0 60 60">
+                  <circle cx="30" cy="30" r="25" stroke="rgba(255,255,255,0.1)" stroke-width="5" fill="none"/>
+                  <circle id="timer-ring" cx="30" cy="30" r="25" stroke="#F59E0B" stroke-width="5" fill="none" stroke-linecap="round"
+                    stroke-dasharray="157.08" stroke-dashoffset="0" class="transition-all duration-1000 linear"/>
+                </svg>
+                <span id="timer-text" class="absolute text-lg font-black text-white">45</span>
+              </div>
+              <div class="flex flex-col gap-1">
+                <button id="timer-toggle-btn" onclick="app.toggleTimer()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-bold text-slate-200 transition">
+                  일시정지
+                </button>
+                <button onclick="app.resetTimer()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-bold text-slate-400 hover:text-white transition">
+                  리셋
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Question Card -->
+          <div id="question-card" class="glass rounded-3xl p-6 sm:p-8 shadow-2xl animate-pop">
+            <h3 id="q-text" class="text-xl sm:text-2xl lg:text-[1.65rem] font-bold text-white leading-relaxed mb-7">
+              <!-- Question injected via JS -->
+            </h3>
+
+            <!-- Multiple Choice Options (2x2 Grid on desktop) -->
+            <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 mb-6">
+              <!-- Options injected via JS -->
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-reveal" onclick="app.revealAnswer()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20 transition flex items-center gap-2">
+                  <span>정답 및 해설 공개</span>
+                </button>
+                <button id="btn-prev" onclick="app.prevQuestion()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-slate-200 font-bold text-sm transition">
+                  이전 문제
+                </button>
+              </div>
+              <button id="btn-next" onclick="app.nextQuestion()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/20 transition flex items-center gap-1.5">
+                다음 문제
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Explanation Box (Hidden until revealed) -->
+            <div id="explanation-box" class="hidden mt-6 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 p-5 animate-pop">
+              <div class="flex items-center gap-2 text-emerald-300 font-black text-sm mb-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span id="exp-answer-label">정답: ②</span>
+              </div>
+              <p id="exp-text" class="text-slate-200 text-sm sm:text-base leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Question Navigator Pills -->
+          <div class="glass rounded-2xl p-3 flex flex-wrap items-center justify-center gap-2" id="question-nav-pills">
+            <!-- 1~10 buttons injected via JS -->
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Team Scoreboard -->
+        <aside class="lg:col-span-4 space-y-4">
+          <div class="glass rounded-3xl p-5 shadow-2xl sticky top-20">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                <span>🏆</span> 모둠 점수판
+              </h3>
+              <span class="text-xs font-semibold text-slate-400">클릭해 점수 부여</span>
+            </div>
+
+            <div id="scoreboard-list" class="space-y-3 mb-5">
+              <!-- Team cards injected via JS -->
+            </div>
+
+            <div class="pt-4 border-t border-white/10 flex gap-2">
+              <button onclick="app.finishGame()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm transition shadow-lg shadow-amber-500/20">
+                최종 결과 보기
+              </button>
+              <button onclick="app.openModal('reset-modal')" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 border border-white/10 text-slate-300 font-bold text-xs transition">
+                초기화
+              </button>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- ==================== 3. RESULT SCREEN ==================== -->
+    <section id="screen-result" class="hidden min-h-[calc(100vh-8rem)] flex flex-col items-center justify-center text-center animate-pop">
+      <div class="text-5xl sm:text-6xl mb-4 animate-float">👑</div>
+      <h2 class="text-3xl sm:text-5xl font-black text-white mb-3">
+        골든벨 <span class="text-amber-400">최종 순위</span>
+      </h2>
+      <p id="result-subtitle" class="text-slate-300 text-base sm:text-lg mb-8">
+        모든 문제를 완료했습니다! 수고한 모든 모둠에 박수를 보냅니다.
+      </p>
+
+      <!-- Podium / Rankings -->
+      <div id="result-rankings" class="w-full max-w-2xl space-y-3 mb-8">
+        <!-- Ranked team cards injected via JS -->
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-3">
+        <button onclick="app.restartSameSettings()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-base shadow-xl shadow-amber-500/25 hover:scale-105 transition">
+          다시 도전하기
+        </button>
+        <button onclick="app.goHome()" class="px-7 py-3.5 rounded-2xl glass hover:bg-white/10 text-white font-bold text-base transition">
+          처음 화면으로
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS (No alert/confirm) ==================== -->
+  <!-- Help Modal -->
+  <div id="help-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass rounded-3xl p-6 max-w-md w-full animate-pop shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black text-white">수업 진행 안내 & 단축키</h3>
+        <button onclick="app.closeModal('help-modal')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">✕</button>
+      </div>
+      <ul class="space-y-2.5 text-sm text-slate-300 mb-6">
+        <li class="flex justify-between"><span class="font-bold text-amber-300">Space</span><span>타이머 시작 / 일시정지</span></li>
+        <li class="flex justify-between"><span class="font-bold text-amber-300">Enter</span><span>정답 및 해설 공개</span></li>
+        <li class="flex justify-between"><span class="font-bold text-amber-300">← / →</span><span>이전 / 다음 문제 이동</span></li>
+        <li class="flex justify-between"><span class="font-bold text-amber-300">1 ~ 4</span><span>보기 ①~④ 선택 표시</span></li>
+      </ul>
+      <p class="text-xs text-slate-400 bg-slate-900/60 p-3 rounded-xl border border-white/5">
+        💡 우측 <strong>모둠 점수판</strong>에서 각 모둠의 <strong>+점수</strong> 버튼을 누르면 현재 문제 배점만큼 바로 추가되며, <strong>-5 / +5</strong>로 자유롭게 조정할 수 있습니다.
+      </p>
+    </div>
+  </div>
+
+  <!-- Reset Confirm Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass rounded-3xl p-6 max-w-sm w-full animate-pop text-center shadow-2xl">
+      <h3 class="text-lg font-black text-white mb-2">점수를 초기화할까요?</h3>
+      <p class="text-sm text-slate-300 mb-6">모든 모둠의 점수가 0점으로 되돌아갑니다.</p>
+      <div class="flex gap-2">
+        <button onclick="app.closeModal('reset-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition">취소</button>
+        <button onclick="app.resetScores()" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm transition">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Message -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900/95 border border-amber-400/40 text-amber-200 font-bold text-sm shadow-2xl animate-pop"></div>
+
+  <script>
+    // ==================== QUESTIONS DATA (고2 미적분Ⅰ 핵심 10문항) ====================
+    const QUESTIONS = [
+      {
+        unit: "함수의 극한",
+        points: 10,
+        question: "다음 극한값을 구하시오.<br><div class='mt-3 text-center py-4 px-4 rounded-2xl bg-slate-900/60 border border-white/5'><span class='lim-wrap'><span class='lim-op'>lim</span><span class='lim-sub'><span class='math'>x</span>→2</span></span><span class='inline-flex flex-col items-center align-middle mx-1'><span class='border-b border-slate-300 px-2 pb-0.5'><span class='math'>x</span><sup>2</sup> − 4</span><span class='pt-0.5'><span class='math'>x</span> − 2</span></span></div>",
+        options: ["2", "4", "6", "8"],
+        answer: 1,
+        explanation: "분자를 인수분해하면 (x−2)(x+2)이므로 x−2를 약분한 뒤 x=2를 대입하면 2+2 = 4입니다."
+      },
+      {
+        unit: "함수의 극한",
+        points: 10,
+        question: "다음 극한값을 구하시오.<br><div class='mt-3 text-center py-4 px-4 rounded-2xl bg-slate-900/60 border border-white/5'><span class='lim-wrap'><span class='lim-op'>lim</span><span class='lim-sub'><span class='math'>x</span>→∞</span></span><span class='inline-flex flex-col items-center align-middle mx-1'><span class='border-b border-slate-300 px-2 pb-0.5'>3<span class='math'>x</span><sup>2</sup> + 2<span class='math'>x</span> − 1</span><span class='pt-0.5'><span class='math'>x</span><sup>2</sup> + 5</span></span></div>",
+        options: ["0", "1", "3", "∞"],
+        answer: 2,
+        explanation: "분모와 분자의 최고차항이 모두 x²으로 차수가 같으므로 최고차항 계수의 비 3/1 = 3에 수렴합니다."
+      },
+      {
+        unit: "함수의 연속",
+        points: 10,
+        question: "함수 <span class='math'>f(x)</span>가 모든 실수에서 연속이고, <span class='math'>x ≠ 1</span>일 때 <span class='math'>f(x) = (x<sup>2</sup> + ax − 3) / (x − 1)</span>이다. 상수 <span class='math'>a</span>의 값은?",
+        options: ["1", "2", "3", "4"],
+        answer: 1,
+        explanation: "x→1일 때 분모가 0으로 가므로 분자도 0으로 가야 합니다. 1 + a − 3 = 0 이므로 a = 2입니다."
+      },
+      {
+        unit: "미분계수",
+        points: 10,
+        question: "함수 <span class='math'>f(x) = x<sup>3</sup> − 2x + 5</span>에 대하여 <span class='math'>f′(2)</span>의 값은?",
+        options: ["8", "10", "12", "14"],
+        answer: 1,
+        explanation: "도함수는 f′(x) = 3x² − 2입니다. x = 2를 대입하면 3(4) − 2 = 10입니다."
+      },
+      {
+        unit: "미분계수의 정의",
+        points: 15,
+        question: "다항함수 <span class='math'>f(x)</span>가 <span class='math'>f′(1) = 3</span>을 만족할 때, 다음 극한값은?<br><div class='mt-3 text-center py-4 px-4 rounded-2xl bg-slate-900/60 border border-white/5'><span class='lim-wrap'><span class='lim-op'>lim</span><span class='lim-sub'><span class='math'>h</span>→0</span></span><span class='inline-flex flex-col items-center align-middle mx-1'><span class='border-b border-slate-300 px-2 pb-0.5'><span class='math'>f</span>(1 + 2<span class='math'>h</span>) − <span class='math'>f</span>(1)</span><span class='pt-0.5'><span class='math'>h</span></span></span></div>",
+        options: ["3", "6", "9", "12"],
+        answer: 1,
+        explanation: "분모와 분자에 2를 곱하면 2 × lim {f(1+2h)−f(1)} / (2h) = 2f′(1) = 2 × 3 = 6입니다."
+      },
+      {
+        unit: "접선의 방정식",
+        points: 15,
+        question: "곡선 <span class='math'>y = x<sup>2</sup> − 3x + 4</span> 위의 점 <span class='math'>(2, 2)</span>에서의 접선의 기울기는?",
+        options: ["−1", "0", "1", "2"],
+        answer: 2,
+        explanation: "y′ = 2x − 3이므로 x = 2에서의 접선의 기울기는 2(2) − 3 = 1입니다."
+      },
+      {
+        unit: "함수의 극대·극소",
+        points: 15,
+        question: "삼차함수 <span class='math'>f(x) = x<sup>3</sup> − 3x + 2</span>의 <strong>극솟값</strong>은?",
+        options: ["0", "2", "4", "−2"],
+        answer: 0,
+        explanation: "f′(x) = 3x² − 3 = 3(x−1)(x+1) = 0에서 x = ±1입니다. x = 1에서 극솟값을 가지며 f(1) = 1 − 3 + 2 = 0입니다."
+      },
+      {
+        unit: "부정적분",
+        points: 10,
+        question: "<span class='math'>f′(x) = 3x<sup>2</sup> + 4x</span>이고 <span class='math'>f(1) = 5</span>일 때, <span class='math'>f(0)</span>의 값은?",
+        options: ["1", "2", "3", "4"],
+        answer: 1,
+        explanation: "적분하면 f(x) = x³ + 2x² + C입니다. f(1) = 1 + 2 + C = 5이므로 C = 2, 따라서 f(0) = 2입니다."
+      },
+      {
+        unit: "정적분",
+        points: 15,
+        question: "다음 정적분의 값을 구하시오.<br><div class='mt-3 text-center py-4 px-4 rounded-2xl bg-slate-900/60 border border-white/5'><span class='int-wrap'><span class='int-sym'>∫</span><span class='int-bounds'><span>2</span><span>0</span></span></span>(3<span class='math'>x</span><sup>2</sup> + 2<span class='math'>x</span>) <span class='math'>dx</span></div>",
+        options: ["8", "10", "12", "14"],
+        answer: 2,
+        explanation: "[x³ + x²]₀² = (2³ + 2²) − 0 = 8 + 4 = 12입니다."
+      },
+      {
+        unit: "정적분의 활용(넓이)",
+        points: 20,
+        question: "포물선 <span class='math'>y = 4 − x<sup>2</sup></span>과 <span class='math'>x</span>축으로 둘러싸인 도형의 넓이는?",
+        options: ["16/3", "8", "32/3", "16"],
+        answer: 2,
+        explanation: "x축과의 교점은 x = ±2입니다. ∫₋₂² (4 − x²) dx = 2∫₀² (4 − x²) dx = 2[4x − x³/3]₀² = 2(8 − 8/3) = 32/3입니다."
+      }
+    ];
+
+    const TEAM_COLORS = [
+      { name: "1모둠", bg: "from-amber-400 to-orange-500", badge: "bg-amber-500/20 text-amber-300 border-amber-400/30" },
+      { name: "2모둠", bg: "from-sky-400 to-blue-500", badge: "bg-sky-500/20 text-sky-300 border-sky-400/30" },
+      { name: "3모둠", bg: "from-emerald-400 to-teal-500", badge: "bg-emerald-500/20 text-emerald-300 border-emerald-400/30" },
+      { name: "4모둠", bg: "from-rose-400 to-pink-500", badge: "bg-rose-500/20 text-rose-300 border-rose-400/30" },
+      { name: "5모둠", bg: "from-purple-400 to-indigo-500", badge: "bg-purple-500/20 text-purple-300 border-purple-400/30" },
+      { name: "6모둠", bg: "from-lime-400 to-green-500", badge: "bg-lime-500/20 text-lime-300 border-lime-400/30" },
+    ];
+
+    const OPTION_LABELS = ["①", "②", "③", "④"];
+
+    // ==================== SOUND ENGINE (Tone.js) ====================
+    const sound = {
+      enabled: true,
+      ready: false,
+      synth: null,
+      init() {
+        if (this.ready || typeof Tone === 'undefined') return;
+        try {
+          this.synth = new Tone.PolySynth(Tone.Synth).toDestination();
+          this.ready = true;
+        } catch (e) {}
+      },
+      play(type) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (Tone.context.state !== 'running') Tone.start();
+          const now = Tone.now();
+          if (type === 'click') {
+            this.synth.triggerAttackRelease("C5", "0.08", now, 0.15);
+          } else if (type === 'correct') {
+            this.synth.triggerAttackRelease(["C5", "E5", "G5"], "0.2", now, 0.25);
+            this.synth.triggerAttackRelease(["C6"], "0.35", now + 0.16, 0.3);
+          } else if (type === 'point') {
+            this.synth.triggerAttackRelease("E5", "0.08", now, 0.2);
+            this.synth.triggerAttackRelease("A5", "0.14", now + 0.08, 0.25);
+          } else if (type === 'tick') {
+            this.synth.triggerAttackRelease("G4", "0.05", now, 0.12);
+          } else if (type === 'timeout') {
+            this.synth.triggerAttackRelease(["G3", "F#3"], "0.4", now, 0.3);
+          } else if (type === 'fanfare') {
+            this.synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "0.6", now, 0.3);
+            this.synth.triggerAttackRelease(["E5", "G5", "B5", "E6"], "0.8", now + 0.35, 0.35);
+          }
+        } catch (e) {}
+      }
+    };
+
+    // ==================== CONFETTI CANVAS ====================
+    const confetti = {
+      canvas: null,
+      ctx: null,
+      particles: [],
+      running: false,
+      init() {
+        this.canvas = document.getElementById('confetti-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      },
+      resize() {
+        if (!this.canvas) return;
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      },
+      burst(count = 70) {
+        const colors = ['#F59E0B', '#FBBF24', '#38BDF8', '#10B981', '#F43F5E', '#A855F7'];
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            x: Math.random() * this.canvas.width,
+            y: this.canvas.height * 0.25 + (Math.random() - 0.5) * 80,
+            vx: (Math.random() - 0.5) * 10,
+            vy: -Math.random() * 10 - 3,
+            size: Math.random() * 8 + 4,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 12,
+            life: 1
+          });
+        }
+        if (!this.running) {
+          this.running = true;
+          this.loop();
+        }
+      },
+      loop() {
+        if (this.particles.length === 0) {
+          this.running = false;
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          return;
+        }
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.vy += 0.28;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          p.life -= 0.012;
+          if (p.life <= 0 || p.y > this.canvas.height + 20) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+          this.ctx.save();
+          this.ctx.globalAlpha = p.life;
+          this.ctx.translate(p.x, p.y);
+          this.ctx.rotate((p.rot * Math.PI) / 180);
+          this.ctx.fillStyle = p.color;
+          this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          this.ctx.restore();
+        }
+        requestAnimationFrame(() => this.loop());
+      }
+    };
+
+    // ==================== MAIN APP ====================
+    const app = {
+      teamCount: 4,
+      defaultTime: 45,
+      currentIdx: 0,
+      teams: [],
+      selectedOption: null,
+      revealed: false,
+      timerVal: 45,
+      timerRunning: false,
+      timerInterval: null,
+      screen: 'start',
+
+      init() {
+        confetti.init();
+        this.bindSettingSelectors();
+        this.bindKeyboard();
+      },
+
+      bindSettingSelectors() {
+        document.querySelectorAll('#team-count-selector button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            sound.play('click');
+            this.teamCount = Number(btn.dataset.val);
+            document.querySelectorAll('#team-count-selector button').forEach(b => {
+              b.className = "flex-1 py-2.5 rounded-xl border border-white/10 bg-slate-800/70 text-sm font-bold hover:border-amber-400/60 transition";
+            });
+            btn.className = "flex-1 py-2.5 rounded-xl border border-amber-400 bg-amber-500/20 text-amber-300 text-sm font-bold transition";
+          });
+        });
+
+        document.querySelectorAll('#timer-setting-selector button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            sound.play('click');
+            this.defaultTime = Number(btn.dataset.val);
+            document.querySelectorAll('#timer-setting-selector button').forEach(b => {
+              b.className = "flex-1 py-2.5 rounded-xl border border-white/10 bg-slate-800/70 text-sm font-bold hover:border-amber-400/60 transition";
+            });
+            btn.className = "flex-1 py-2.5 rounded-xl border border-amber-400 bg-amber-500/20 text-amber-300 text-sm font-bold transition";
+          });
+        });
+      },
+
+      bindKeyboard() {
+        window.addEventListener('keydown', (e) => {
+          if (this.screen !== 'quiz') return;
+          if (e.code === 'Space') {
+            e.preventDefault();
+            this.toggleTimer();
+          } else if (e.code === 'Enter') {
+            e.preventDefault();
+            if (!this.revealed) this.revealAnswer();
+          } else if (e.code === 'ArrowRight') {
+            this.nextQuestion();
+          } else if (e.code === 'ArrowLeft') {
+            this.prevQuestion();
+          } else if (['1','2','3','4'].includes(e.key) && !this.revealed) {
+            this.selectOption(Number(e.key) - 1);
+          }
+        });
+      },
+
+      toggleSound() {
+        sound.enabled = !sound.enabled;
+        document.getElementById('sound-icon').textContent = sound.enabled ? '🔊' : '🔇';
+        document.getElementById('sound-text').textContent = sound.enabled ? '효과음 ON' : '효과음 OFF';
+      },
+
+      showScreen(name) {
+        this.screen = name;
+        ['start', 'quiz', 'result'].forEach(s => {
+          document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== name);
+        });
+        document.getElementById('header-progress').classList.toggle('hidden', name !== 'quiz');
+      },
+
+      goHome() {
+        this.stopTimer();
+        this.showScreen('start');
+      },
+
+      startGame() {
+        sound.play('click');
+        this.teams = Array.from({ length: this.teamCount }, (_, i) => ({
+          id: i,
+          name: TEAM_COLORS[i].name,
+          score: 0,
+          color: TEAM_COLORS[i]
+        }));
+        this.currentIdx = 0;
+        this.showScreen('quiz');
+        this.renderNavPills();
+        this.renderScoreboard();
+        this.loadQuestion(0);
+      },
+
+      restartSameSettings() {
+        this.startGame();
+      },
+
+      loadQuestion(idx) {
+        this.currentIdx = idx;
+        this.selectedOption = null;
+        this.revealed = false;
+        const q = QUESTIONS[idx];
+
+        // Update header progress
+        document.getElementById('progress-label').textContent = `${idx + 1} / ${QUESTIONS.length}`;
+        document.getElementById('progress-bar').style.width = `${((idx + 1) / QUESTIONS.length) * 100}%`;
+
+        // Update question meta
+        document.getElementById('q-number-badge').textContent = `Q${idx + 1}`;
+        document.getElementById('q-unit-badge').textContent = q.unit;
+        document.getElementById('q-points-badge').textContent = `${q.points}점`;
+        document.getElementById('q-text').innerHTML = q.question;
+
+        // Re-trigger pop animation
+        const card = document.getElementById('question-card');
+        card.classList.remove('animate-pop');
+        void card.offsetWidth;
+        card.classList.add('animate-pop');
+
+        // Render options
+        this.renderOptions();
+
+        // Hide explanation
+        document.getElementById('explanation-box').classList.add('hidden');
+        document.getElementById('btn-reveal').disabled = false;
+        document.getElementById('btn-reveal').classList.remove('opacity-50');
+        document.getElementById('btn-prev').disabled = idx === 0;
+        document.getElementById('btn-prev').classList.toggle('opacity-40', idx === 0);
+        document.getElementById('btn-next').textContent = idx === QUESTIONS.length - 1 ? '최종 결과 보기' : '다음 문제 →';
+
+        this.renderNavPills();
+        this.renderScoreboard(); // update +points label
+        this.resetTimer();
+        this.startTimer();
+      },
+
+      renderOptions() {
+        const q = QUESTIONS[this.currentIdx];
+        const container = document.getElementById('options-container');
+        container.innerHTML = q.options.map((opt, i) => {
+          let cls = "option-card text-left p-4 sm:p-5 rounded-2xl border border-white/10 bg-slate-900/60 flex items-center gap-3.5 text-base sm:text-lg font-bold text-slate-100";
+          let badgeCls = "w-9 h-9 rounded-xl bg-white/10 text-amber-300 flex items-center justify-center font-black shrink-0";
+
+          if (this.revealed) {
+            if (i === q.answer) {
+              cls = "text-left p-4 sm:p-5 rounded-2xl border-2 border-emerald-400 bg-emerald-500/20 flex items-center gap-3.5 text-base sm:text-lg font-black text-emerald-100 shadow-lg shadow-emerald-500/20";
+              badgeCls = "w-9 h-9 rounded-xl bg-emerald-400 text-slate-950 flex items-center justify-center font-black shrink-0";
+            } else if (i === this.selectedOption) {
+              cls = "text-left p-4 sm:p-5 rounded-2xl border-2 border-rose-400/70 bg-rose-500/15 flex items-center gap-3.5 text-base sm:text-lg font-bold text-rose-200";
+              badgeCls = "w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center font-black shrink-0";
+            } else {
+              cls += " opacity-50";
+            }
+          } else if (i === this.selectedOption) {
+            cls = "option-card text-left p-4 sm:p-5 rounded-2xl border-2 border-amber-400 bg-amber-500/15 flex items-center gap-3.5 text-base sm:text-lg font-bold text-white";
+            badgeCls = "w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black shrink-0";
+          }
+
+          return `
+            <button onclick="app.selectOption(${i})" class="${cls}">
+              <span class="${badgeCls}">${OPTION_LABELS[i]}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join('');
+      },
+
+      selectOption(idx) {
+        if (this.revealed) return;
+        sound.play('click');
+        this.selectedOption = idx;
+        this.renderOptions();
+      },
+
+      revealAnswer() {
+        if (this.revealed) return;
+        this.revealed = true;
+        this.stopTimer();
+        sound.play('correct');
+        confetti.burst(45);
+
+        const q = QUESTIONS[this.currentIdx];
+        document.getElementById('exp-answer-label').textContent = `정답: ${OPTION_LABELS[q.answer]} ${q.options[q.answer]}`;
+        document.getElementById('exp-text').textContent = q.explanation;
+        document.getElementById('explanation-box').classList.remove('hidden');
+        document.getElementById('btn-reveal').disabled = true;
+        document.getElementById('btn-reveal').classList.add('opacity-50');
+        this.renderOptions();
+      },
+
+      nextQuestion() {
+        if (this.currentIdx < QUESTIONS.length - 1) {
+          sound.play('click');
+          this.loadQuestion(this.currentIdx + 1);
+        } else {
+          this.finishGame();
+        }
+      },
+
+      prevQuestion() {
+        if (this.currentIdx > 0) {
+          sound.play('click');
+          this.loadQuestion(this.currentIdx - 1);
+        }
+      },
+
+      renderNavPills() {
+        const nav = document.getElementById('question-nav-pills');
+        nav.innerHTML = QUESTIONS.map((_, i) => {
+          const active = i === this.currentIdx;
+          return `<button onclick="app.loadQuestion(${i})" class="w-9 h-9 rounded-xl text-xs font-black transition ${
+            active
+              ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/30 scale-105'
+              : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-white/5'
+          }">${i + 1}</button>`;
+        }).join('');
+      },
+
+      // ==================== TIMER ====================
+      startTimer() {
+        if (this.timerRunning || this.timerVal <= 0) return;
+        this.timerRunning = true;
+        document.getElementById('timer-toggle-btn').textContent = '일시정지';
+        this.timerInterval = setInterval(() => {
+          this.timerVal--;
+          this.updateTimerUI();
+          if (this.timerVal <= 5 && this.timerVal > 0) sound.play('tick');
+          if (this.timerVal <= 0) {
+            this.stopTimer();
+            sound.play('timeout');
+            this.toast('⏰ 시간이 종료되었습니다!');
+          }
+        }, 1000);
+      },
+
+      stopTimer() {
+        this.timerRunning = false;
+        clearInterval(this.timerInterval);
+        document.getElementById('timer-toggle-btn').textContent = '계속';
+      },
+
+      toggleTimer() {
+        sound.play('click');
+        if (this.timerRunning) this.stopTimer();
+        else this.startTimer();
+      },
+
+      resetTimer() {
+        this.stopTimer();
+        this.timerVal = this.defaultTime;
+        this.updateTimerUI();
+        document.getElementById('timer-toggle-btn').textContent = '시작';
+      },
+
+      updateTimerUI() {
+        const text = document.getElementById('timer-text');
+        const ring = document.getElementById('timer-ring');
+        text.textContent = this.timerVal;
+        const circumference = 157.08;
+        const ratio = Math.max(0, this.timerVal / this.defaultTime);
+        ring.style.strokeDashoffset = circumference * (1 - ratio);
+        if (this.timerVal <= 10) {
+          ring.setAttribute('stroke', '#F43F5E');
+          text.classList.add('text-rose-400');
+        } else {
+          ring.setAttribute('stroke', '#F59E0B');
+          text.classList.remove('text-rose-400');
+        }
+      },
+
+      // ==================== SCOREBOARD ====================
+      renderScoreboard() {
+        const qPoints = QUESTIONS[this.currentIdx].points;
+        const list = document.getElementById('scoreboard-list');
+        const maxScore = Math.max(...this.teams.map(t => t.score), 0);
+
+        list.innerHTML = this.teams.map(t => {
+          const isLead = maxScore > 0 && t.score === maxScore;
+          return `
+            <div class="rounded-2xl p-3.5 bg-slate-900/70 border ${isLead ? 'border-amber-400/60 shadow-lg shadow-amber-500/10' : 'border-white/10'} transition">
+              <div class="flex items-center justify-between mb-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-gradient-to-br ${t.color.bg}"></span>
+                  <span class="font-bold text-white text-sm sm:text-base">${t.name}</span>
+                  ${isLead ? '<span class="text-xs px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">1위</span>' : ''}
+                </div>
+                <span class="text-2xl font-black text-white tabular-nums">${t.score}<span class="text-xs text-slate-400 ml-0.5">점</span></span>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="app.addScore(${t.id}, ${qPoints})" class="flex-1 py-1.5 rounded-lg bg-gradient-to-r ${t.color.bg} text-slate-950 font-black text-xs hover:opacity-90 active:scale-95 transition">
+                  +${qPoints}점
+                </button>
+                <button onclick="app.addScore(${t.id}, 5)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-xs transition">+5</button>
+                <button onclick="app.addScore(${t.id}, -5)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 font-bold text-xs transition">-5</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      addScore(teamId, delta) {
+        const team = this.teams.find(t => t.id === teamId);
+        if (!team) return;
+        team.score = Math.max(0, team.score + delta);
+        sound.play(delta > 0 ? 'point' : 'click');
+        this.renderScoreboard();
+        if (delta > 0) this.toast(`${team.name} +${delta}점!`);
+      },
+
+      resetScores() {
+        this.teams.forEach(t => t.score = 0);
+        this.renderScoreboard();
+        this.closeModal('reset-modal');
+        this.toast('모든 모둠의 점수를 초기화했습니다.');
+      },
+
+      // ==================== FINISH ====================
+      finishGame() {
+        this.stopTimer();
+        sound.play('fanfare');
+        confetti.burst(110);
+        this.showScreen('result');
+
+        const sorted = [...this.teams].sort((a, b) => b.score - a.score);
+        const container = document.getElementById('result-rankings');
+        const medals = ['🥇', '🥈', '🥉'];
+
+        container.innerHTML = sorted.map((t, idx) => `
+          <div class="glass rounded-2xl p-4 sm:p-5 flex items-center justify-between ${idx === 0 ? 'border-2 border-amber-400 bg-amber-500/10 scale-[1.02]' : 'border-white/10'}">
+            <div class="flex items-center gap-4">
+              <span class="text-2xl sm:text-3xl w-10 text-center">${medals[idx] || (idx + 1)}</span>
+              <span class="font-black text-lg sm:text-xl text-white">${t.name}</span>
+            </div>
+            <span class="text-2xl sm:text-3xl font-black text-amber-300 tabular-nums">${t.score}점</span>
+          </div>
+        `).join('');
+      },
+
+      // ==================== UI HELPERS ====================
+      openModal(id) { document.getElementById(id).classList.remove('hidden'); },
+      closeModal(id) { document.getElementById(id).classList.add('hidden'); },
+      toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(this._toastT);
+        this._toastT = setTimeout(() => el.classList.add('hidden'), 1800);
+      }
+    };
+
+    window.onload = () => app.init();
+  </script>
+</body>
+</html>
